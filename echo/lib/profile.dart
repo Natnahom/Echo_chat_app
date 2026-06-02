@@ -23,27 +23,31 @@ class _ProfileState extends State<Profile> {
   }
 
   Future<Map<String, dynamic>> _fetchUserData() async {
-    DocumentSnapshot snapshot = await FirebaseFirestore.instance.collection('users').doc(widget.userId).get();
+    DocumentSnapshot snapshot = await FirebaseFirestore.instance
+        .collection('users')
+        .doc(widget.userId)
+        .get();
     return snapshot.data() as Map<String, dynamic>;
   }
 
   void _logout() async {
     await FirebaseAuth.instance.signOut();
     // Navigate to the login screen
-    Navigator.of(context).pushReplacementNamed('/login'); // Adjust the route name accordingly
+    Navigator.of(context)
+        .pushReplacementNamed('/login'); // Adjust the route name accordingly
   }
 
   void _editProfile() {
     // Navigate to the edit profile screen
     Navigator.of(context).push(MaterialPageRoute(
-      builder: (context) => EditProfileScreen(userId: widget.userId), // Assuming you have an EditProfileScreen
+      builder: (context) => EditProfileScreen(
+          userId: widget.userId), // Assuming you have an EditProfileScreen
     ));
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      
       appBar: AppBar(
         title: Text('Profile', style: TextStyle(color: Colors.white)),
         centerTitle: true,
@@ -80,18 +84,24 @@ class _ProfileState extends State<Profile> {
                       backgroundColor: const Color.fromARGB(255, 155, 33, 55),
                       child: Text(
                         username[0].toUpperCase(),
-                        style: const TextStyle(fontSize: 40, color: Colors.white),
+                        style:
+                            const TextStyle(fontSize: 40, color: Colors.white),
                       ),
                     ),
                     const SizedBox(height: 16),
-                    Text(username, style: const TextStyle(fontSize: 24, color: Colors.white)),
+                    Text(username,
+                        style:
+                            const TextStyle(fontSize: 24, color: Colors.white)),
                     const SizedBox(height: 4),
                     Text(
                       'Profile Baseline v$versionId',
-                      style: const TextStyle(fontSize: 12, color: Colors.blueAccent),
+                      style: const TextStyle(
+                          fontSize: 12, color: Colors.blueAccent),
                     ),
                     const SizedBox(height: 8),
-                    Text(email, style: const TextStyle(fontSize: 16, color: Colors.grey)),
+                    Text(email,
+                        style:
+                            const TextStyle(fontSize: 16, color: Colors.grey)),
                     const SizedBox(height: 12),
                     Text(
                       bio,
@@ -105,11 +115,15 @@ class _ProfileState extends State<Profile> {
                     const SizedBox(height: 24),
                     TextButton(
                       onPressed: _editProfile,
-                      child: const Text('Edit Profile', style: TextStyle(color: Colors.black)),
+                      child: const Text('Edit Profile',
+                          style: TextStyle(color: Colors.black)),
                       style: ButtonStyle(
-                        minimumSize: MaterialStateProperty.all(const Size(70, 50)),
-                        backgroundColor: MaterialStateProperty.all(Colors.white),
-                        shape: MaterialStateProperty.all<RoundedRectangleBorder>(
+                        minimumSize:
+                            MaterialStateProperty.all(const Size(70, 50)),
+                        backgroundColor:
+                            MaterialStateProperty.all(Colors.white),
+                        shape:
+                            MaterialStateProperty.all<RoundedRectangleBorder>(
                           RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(5),
                           ),
@@ -119,11 +133,15 @@ class _ProfileState extends State<Profile> {
                     const SizedBox(height: 16),
                     TextButton(
                       onPressed: _logout,
-                      child: const Text('Logout', style: TextStyle(color: Colors.black)),
+                      child: const Text('Logout',
+                          style: TextStyle(color: Colors.black)),
                       style: ButtonStyle(
-                        minimumSize: MaterialStateProperty.all(const Size(70, 50)),
-                        backgroundColor: MaterialStateProperty.all(const Color.fromARGB(255, 254, 17, 0)),
-                        shape: MaterialStateProperty.all<RoundedRectangleBorder>(
+                        minimumSize:
+                            MaterialStateProperty.all(const Size(70, 50)),
+                        backgroundColor: MaterialStateProperty.all(
+                            const Color.fromARGB(255, 254, 17, 0)),
+                        shape:
+                            MaterialStateProperty.all<RoundedRectangleBorder>(
                           RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(5),
                           ),
@@ -154,9 +172,10 @@ class EditProfileScreen extends StatefulWidget {
 class _EditProfileScreenState extends State<EditProfileScreen> {
   final TextEditingController _usernameController = TextEditingController();
   final TextEditingController _emailController = TextEditingController();
-  final TextEditingController _bioController = TextEditingController(); // Added Bio controller
+  final TextEditingController _bioController =
+      TextEditingController(); // Added Bio controller
   final TextEditingController _passwordController = TextEditingController();
-  
+
   int _currentVersionId = 1;
   List<dynamic> _existingHashes = [];
 
@@ -167,7 +186,10 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
   }
 
   Future<void> _fetchUserData() async {
-    DocumentSnapshot snapshot = await FirebaseFirestore.instance.collection('users').doc(widget.userId).get();
+    DocumentSnapshot snapshot = await FirebaseFirestore.instance
+        .collection('users')
+        .doc(widget.userId)
+        .get();
     final userData = snapshot.data() as Map<String, dynamic>;
 
     setState(() {
@@ -186,20 +208,24 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
 
     // 1. STRICT SCHEMA VALIDATION CHECK
     if (newUsername.isEmpty || newEmail.isEmpty) {
-      _showSnackBar('Schema Validation Failed: Username and Email fields cannot be null.');
+      _showSnackBar(
+          'Schema Validation Failed: Username and Email fields cannot be null.');
       return;
     }
     if (newUsername.length < 3 || newUsername.length > 20) {
-      _showSnackBar('Schema Validation Failed: Username must be 3-20 characters.');
+      _showSnackBar(
+          'Schema Validation Failed: Username must be 3-20 characters.');
       return;
     }
     if (newBio.length > 150) {
-      _showSnackBar('Schema Validation Failed: Bio cannot exceed 150 characters.');
+      _showSnackBar(
+          'Schema Validation Failed: Bio cannot exceed 150 characters.');
       return;
     }
 
     if (_passwordController.text.isEmpty) {
-      _showSnackBar('Re-authentication required: Enter current password to sign modifications.');
+      _showSnackBar(
+          'Re-authentication required: Enter current password to sign modifications.');
       return;
     }
 
@@ -216,10 +242,12 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
       // 2. INCREMENT IDENTITY BASELINE CONFIGURATION
       int nextVersionId = _currentVersionId + 1;
 
-      // Generate a cryptographic hash of the previous state configuration data state before mutating 
-      final String legacyStateString = "username:${_usernameController.text}|email:${_emailController.text}|bio:${_bioController.text}|version:$_currentVersionId";
-      final String legacyStateHash = sha256.convert(utf8.encode(legacyStateString)).toString();
-      
+      // Generate a cryptographic hash of the previous state configuration data state before mutating
+      final String legacyStateString =
+          "username:${_usernameController.text}|email:${_emailController.text}|bio:${_bioController.text}|version:$_currentVersionId";
+      final String legacyStateHash =
+          sha256.convert(utf8.encode(legacyStateString)).toString();
+
       // Update local baseline matrix tracking array
       List<String> updatedHashes = List<String>.from(_existingHashes);
       if (!updatedHashes.contains(legacyStateHash)) {
@@ -227,12 +255,16 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
       }
 
       // 3. COMMIT SCM COMPLIANT SCHEMA PACK TO FIRESTORE
-      await FirebaseFirestore.instance.collection('users').doc(widget.userId).update({
+      await FirebaseFirestore.instance
+          .collection('users')
+          .doc(widget.userId)
+          .update({
         'username': newUsername,
         'email': newEmail,
         'bio': newBio,
         'profileVersionId': nextVersionId, // Incremented Version ID
-        'archivedHashes': updatedHashes,     // Preserves Configuration Integrity Chain
+        'archivedHashes':
+            updatedHashes, // Preserves Configuration Integrity Chain
       });
 
       // Attempt to safely transition Auth Email mapping
@@ -240,13 +272,15 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
         if (newEmail != user.email) {
           await user.updateEmail(newEmail);
           await user.sendEmailVerification();
-          _showSnackBar('Profile Configuration Shift Successful! Verification email dispatched.');
+          _showSnackBar(
+              'Profile Configuration Shift Successful! Verification email dispatched.');
         } else {
           _showSnackBar('Profile Configuration Baseline committed securely!');
         }
-        Navigator.of(context).pop(); 
+        Navigator.of(context).pop();
       } catch (e) {
-        _showSnackBar('Data committed to tracking profile repository, but Auth sync delayed.');
+        _showSnackBar(
+            'Data committed to tracking profile repository, but Auth sync delayed.');
       }
     } catch (e) {
       _showSnackBar('Authentication validation rejection structural error: $e');
@@ -273,27 +307,44 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
             children: [
               TextField(
                 controller: _usernameController,
-                decoration: const InputDecoration(labelText: 'Username (3-20 Characters)', labelStyle: TextStyle(color: Colors.grey)),
+                decoration: const InputDecoration(
+                    labelText: 'Username (3-20 Characters)',
+                    labelStyle: TextStyle(color: Colors.grey)),
                 style: const TextStyle(color: Colors.white),
               ),
               const SizedBox(height: 10),
               TextField(
                 controller: _bioController,
-                decoration: const InputDecoration(labelText: 'Bio (Max 150 Characters)', labelStyle: TextStyle(color: Colors.grey)),
+                decoration: InputDecoration(
+                  labelText: 'Bio (Max 150 Characters)',
+                  labelStyle: const TextStyle(color: Colors.grey),
+                  helperText:
+                      '${150 - _bioController.text.length} characters remaining',
+                  helperStyle:
+                      const TextStyle(color: Colors.grey, fontSize: 12),
+                ),
                 style: const TextStyle(color: Colors.white),
                 maxLength: 150,
+                onChanged: (value) {
+                  // Force a rebuild to refresh the counter string dynamically
+                  setState(() {});
+                },
               ),
               const SizedBox(height: 10),
               TextField(
                 controller: _emailController,
-                decoration: const InputDecoration(labelText: 'Email', labelStyle: TextStyle(color: Colors.grey)),
+                decoration: const InputDecoration(
+                    labelText: 'Email',
+                    labelStyle: TextStyle(color: Colors.grey)),
                 style: const TextStyle(color: Colors.white),
                 keyboardType: TextInputType.emailAddress,
               ),
               const SizedBox(height: 10),
               TextField(
                 controller: _passwordController,
-                decoration: const InputDecoration(labelText: 'Confirm Password to Authorize Schema Push', labelStyle: TextStyle(color: Colors.grey)),
+                decoration: const InputDecoration(
+                    labelText: 'Confirm Password to Authorize Schema Push',
+                    labelStyle: TextStyle(color: Colors.grey)),
                 style: const TextStyle(color: Colors.white),
                 obscureText: true,
               ),
@@ -302,12 +353,15 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                 onPressed: _saveProfile,
                 style: ButtonStyle(
                   minimumSize: MaterialStateProperty.all(const Size(70, 50)),
-                  backgroundColor: MaterialStateProperty.all(const Color.fromARGB(255, 155, 33, 55)),
+                  backgroundColor: MaterialStateProperty.all(
+                      const Color.fromARGB(255, 155, 33, 55)),
                   shape: MaterialStateProperty.all<RoundedRectangleBorder>(
-                    RoundedRectangleBorder(borderRadius: BorderRadius.circular(5)),
+                    RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(5)),
                   ),
                 ),
-                child: const Text('Save Framework Configuration', style: TextStyle(color: Colors.white)),
+                child: const Text('Save Framework Configuration',
+                    style: TextStyle(color: Colors.white)),
               ),
             ],
           ),
